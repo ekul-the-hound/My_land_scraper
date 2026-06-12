@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-parchment text-ink font-sans antialiased;
+    /* Faint survey grid, anchored top-left like a plat sheet. */
+    background-image:
+      linear-gradient(rgba(216, 208, 188, 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(216, 208, 188, 0.5) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: fixed;
+  }
+
+  /* Visible keyboard focus everywhere. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-stake ring-offset-2 ring-offset-parchment;
+  }
+
+  ::selection {
+    @apply bg-stake/25 text-ink;
+  }
+}
+
+@layer components {
+  /* Survey eyebrow label — small caps, wide tracking, a tick before it. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] uppercase
+      tracking-eyebrow text-ink-faint;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-5 bg-stake;
+  }
+
+  /* Card surface that reads like a paper parcel sheet. */
+  .sheet {
+    @apply rounded-sm border border-parchment-line bg-parchment/90
+      shadow-plat backdrop-blur-[1px];
+  }
+
+  /* Primary action — a driven survey stake. */
+  .btn-stake {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm
+      bg-stake px-4 py-2 font-mono text-sm font-medium uppercase
+      tracking-wide text-parchment shadow-stake transition-transform
+      active:translate-y-px disabled:opacity-50 disabled:active:translate-y-0;
+  }
+
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm
+      border border-parchment-line bg-transparent px-4 py-2 font-mono
+      text-sm uppercase tracking-wide text-ink-soft transition-colors
+      hover:border-field hover:text-field;
+  }
+
+  /* Mono data readout, like a coordinate or price on a plat. */
+  .readout {
+    @apply font-mono tabular-nums text-ink;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full border
+      border-parchment-line px-2.5 py-0.5 font-mono text-[11px]
+      uppercase tracking-wide text-ink-soft;
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* --- Leaflet theming: tone the default tiles toward the plat palette --- */
+.leaflet-container {
+  @apply rounded-sm font-sans;
+  background: #e7e1d2;
+}
+.leaflet-tile {
+  filter: grayscale(0.35) sepia(0.12) brightness(1.02) contrast(0.96);
+}
+.leaflet-bar a,
+.leaflet-control-attribution {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Custom stake markers (built as divIcons in MapView). */
+.stake-marker {
+  display: grid;
+  place-items: center;
+}
+.stake-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid #f2eee3;
+  box-shadow: 0 1px 4px rgba(20, 20, 15, 0.4);
+}
