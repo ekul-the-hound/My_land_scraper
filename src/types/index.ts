@@ -201,3 +201,46 @@ export const scanRecordSchema = z.object({
   duration_seconds: z.number().nonnegative(),
 });
 export type ScanRecord = z.infer<typeof scanRecordSchema>;
+
+// Scheduled scans: a saved ScanConfig plus scheduler bookkeeping. The Python
+// scheduler service owns these; the bridge exposes get/add/update/remove tools.
+export const SCHEDULE_OPTIONS = ["6h", "12h", "daily", "weekly"] as const;
+export type Schedule = (typeof SCHEDULE_OPTIONS)[number];
+
+export const scheduledScanSchema = z.object({
+  scan_id: z.string(),
+  area_name: z.string(),
+  schedule: z.string(), // one of SCHEDULE_OPTIONS
+  enabled: z.boolean().default(true),
+  config: scanConfigSchema,
+  last_run: z.string().nullable().optional(), // ISO 8601 or null if never run
+  next_run: z.string().nullable().optional(), // ISO 8601
+  last_properties_found: z.number().int().nonnegative().nullable().optional(),
+  last_underpriced_count: z.number().int().nonnegative().nullable().optional(),
+  last_outskirts_count: z.number().int().nonnegative().nullable().optional(),
+});
+export type ScheduledScan = z.infer<typeof scheduledScanSchema>;
+
+// Payload for creating/updating a scheduled scan. scan_id is server-assigned
+// on create; supplied on update.
+export const scheduledScanInputSchema = z.object({
+  scan_id: z.string().optional(),
+  schedule: z.enum(SCHEDULE_OPTIONS),
+  enabled: z.boolean().default(true),
+  config: scanConfigSchema,
+});
+export type ScheduledScanInput = z.infer<typeof scheduledScanInputSchema>;
+
+// In-app notifications emitted by the scheduler when a scan finds new
+// underpriced/outskirts parcels.
+export const notificationSchema = z.object({
+  id: z.string(),
+  created_at: z.string(), // ISO 8601
+  scan_id: z.string(),
+  area_name: z.string(),
+  kind: z.enum(["underpriced", "outskirts", "scan_complete", "error"]),
+  message: z.string(),
+  property_ids: z.array(z.string()).default([]),
+  read: z.boolean().default(false),
+});
+export type Notification = z.infer<typeof notificationSchema>;

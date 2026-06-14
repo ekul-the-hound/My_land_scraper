@@ -38,6 +38,7 @@ export const queryKeys = {
   scanHistory: (area?: string | null) =>
     ["scanHistory", area ?? "all"] as const,
   scheduledScans: ["scheduledScans"] as const,
+  notifications: ["notifications"] as const,
 } as const;
 
 // --------------------------------------------------------------------------

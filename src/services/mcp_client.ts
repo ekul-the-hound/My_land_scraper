@@ -28,6 +28,8 @@ import {
   savePropertyOutputSchema,
   searchAreaOutputSchema,
   scanRecordSchema,
+  scheduledScanSchema,
+  notificationSchema,
   type FindUnderpricedOutput,
   type FilterOutskirtsOutput,
   type GetAreaStatsOutput,
@@ -39,6 +41,9 @@ import {
   type SavePropertyOutput,
   type ScanConfig,
   type ScanRecord,
+  type ScheduledScan,
+  type ScheduledScanInput,
+  type Notification,
   type SearchAreaOutput,
   type SearchQuery,
 } from "@/types";
@@ -342,6 +347,80 @@ export class MCPClient {
       z.object({ scans: z.array(scanRecordSchema) }),
       () => ({ scans: mock.getScanHistory() }),
     ).then((r) => r.scans);
+  }
+
+  /**
+   * Remove a saved property. The backend's SavedPropertyRepository has remove(),
+   * but mcp_server.py doesn't expose it as a tool yet; the bridge should surface
+   * it as `remove_saved`. Returns the same shape as saveProperty.
+   */
+  removeSaved(propertyId: string): Promise<SavePropertyOutput> {
+    return this.call(
+      "remove_saved",
+      { property_id: propertyId },
+      savePropertyOutputSchema,
+      () => mock.removeSaved(propertyId),
+    );
+  }
+
+  /** Scheduled scans aren't an MCP tool yet; the bridge would expose this. */
+  getScheduledScans(): Promise<ScheduledScan[]> {
+    return this.call(
+      "get_scheduled_scans",
+      {},
+      z.object({ scans: z.array(scheduledScanSchema) }),
+      () => ({ scans: mock.getScheduledScans() }),
+    ).then((r) => r.scans);
+  }
+
+  /** Create or update a scheduled scan (scan_id present => update). */
+  upsertScheduledScan(input: ScheduledScanInput): Promise<ScheduledScan> {
+    return this.call(
+      "upsert_scheduled_scan",
+      { ...input },
+      scheduledScanSchema,
+      () => mock.upsertScheduledScan(input),
+    );
+  }
+
+  /** Delete a scheduled scan. */
+  removeScheduledScan(scanId: string): Promise<{ success: boolean }> {
+    return this.call(
+      "remove_scheduled_scan",
+      { scan_id: scanId },
+      z.object({ success: z.boolean() }),
+      () => mock.removeScheduledScan(scanId),
+    );
+  }
+
+  /** Trigger a scheduled scan immediately; returns the updated record. */
+  runScheduledScan(scanId: string): Promise<ScheduledScan> {
+    return this.call(
+      "run_scheduled_scan",
+      { scan_id: scanId },
+      scheduledScanSchema,
+      () => mock.runScheduledScan(scanId),
+    );
+  }
+
+  /** In-app notifications emitted by the scheduler. */
+  getNotifications(): Promise<Notification[]> {
+    return this.call(
+      "get_notifications",
+      {},
+      z.object({ notifications: z.array(notificationSchema) }),
+      () => ({ notifications: mock.getNotifications() }),
+    ).then((r) => r.notifications);
+  }
+
+  /** Mark notifications read (empty list => mark all). */
+  markNotificationsRead(ids: string[] = []): Promise<{ updated: number }> {
+    return this.call(
+      "mark_notifications_read",
+      { ids },
+      z.object({ updated: z.number().int().nonnegative() }),
+      () => mock.markNotificationsRead(ids),
+    );
   }
 }
 
